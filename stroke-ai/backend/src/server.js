@@ -22,8 +22,20 @@ const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: function (origin, callback) {
+      const allowed = [
+        /https:\/\/stroke-ai.*\.vercel\.app$/,  // ← ganti ini (nama baru)
+        /http:\/\/localhost:\d+$/
+      ];
+      if (!origin || allowed.some(p => p.test(origin))) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
   })
 );
 
@@ -99,9 +111,8 @@ app.use(errorHandler);
 // SERVER
 // ======================
 
-const host = process.env.HOST || "localhost";
 const port = process.env.PORT || 3000;
 
-app.listen(port, host, () => {
-  console.log(`Server running at http://${host}:${port}`);
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
 });
